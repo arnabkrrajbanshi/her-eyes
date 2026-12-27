@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="stargazer">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>Her Eyes — A Lily Bouquet of "I Love You"</title>
+  <meta name="description" content="An interactive typographic lily flower bouquet sculpted from thousands of 'I Love You' phrases, unfolding with a choreographed blooming animation." />
+  <meta property="og:title" content="Her Eyes — A Lily Bouquet of 'I Love You'" />
+  <meta property="og:description" content="Thousands of tiny 'I Love You' whispers blooming into a bouquet of lilies." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0f0b0d" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23180f14'/%3E%3Cpath d='M16 5c2.8 4 3.5 7.5 0 11-3.5-3.5-2.8-7 0-11Z' fill='%23e88da7'/%3E%3Cpath d='M26 12c-3 4-6.2 5.4-10 4 1.6-3.7 5-5.3 10-4Z' fill='%23f4bccb'/%3E%3Cpath d='M6 12c5-1.3 8.4.3 10 4-3.8 1.4-7 0-10-4Z' fill='%23f4bccb'/%3E%3Cpath d='M23 25c-4.5-1.2-6.6-4-7-8.8 4 .9 6.6 4 7 8.8Z' fill='%23d46284'/%3E%3Cpath d='M9 25c.4-4.8 3-7.9 7-8.8-.4 4.8-2.5 7.6-7 8.8Z' fill='%23d46284'/%3E%3Ccircle cx='16' cy='16' r='2.1' fill='%23f5be62'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="stage" id="stage" aria-label="Interactive lily flower bouquet made of thousands of I Love You phrases">
+    <!-- Full-viewport high-DPI canvas -->
+    <canvas id="bouquetCanvas" class="bouquet-canvas" aria-hidden="true"></canvas>
+
+    <!-- Accessible screen-reader summary -->
+    <p class="sr-only" id="srSummary">
+      A blooming bouquet of stargazer lilies, buds, slender leaves, tissue wrap, and a satin bow crafted from over four thousand tiny "I Love You" phrases.
+    </p>
+
+    <!-- Subtle paper grain overlay -->
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- Poetic title overlay (quiet editorial corner) -->
+    <header class="dedication" id="dedication" aria-live="polite">
+      <p class="dedication-eyebrow" id="dedicationEyebrow">For You</p>
+      <h1 class="dedication-title" id="dedicationTitle">In every petal, always</h1>
+      <p class="dedication-meta" id="dedicationMeta">
+        <span id="wordCountLabel">0</span> whispers of <em id="phraseLabel">“I Love You”</em>
+      </p>
+    </header>
+
+    <!-- Whisper-quiet interaction hint -->
+    <p class="hint" id="hint" aria-hidden="true">
+      Scroll to zoom · Drag to drift · Hover to read closer · Tap a lily
+    </p>
+
+    <!-- Minimal floating hairline control bar -->
+    <nav class="controls" id="controls" aria-label="Bouquet controls">
+      <button type="button" class="ctrl-btn" id="btnReplay" title="Replay entry animation (R)" aria-label="Replay entry animation">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span class="ctrl-label">Replay</span>
+      </button>
+
+      <span class="ctrl-divider" aria-hidden="true"></span>
+
+      <button type="button" class="ctrl-btn" id="btnLoupe" title="Toggle magnifying glass (L)" aria-label="Toggle magnifying glass" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+          <path d="M11 8v6M8 11h6" />
+        </svg>
+        <span class="ctrl-label">Loupe</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btnZoomReset" title="Reset view (0)" aria-label="Reset zoom and position" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+        </svg>
+        <span class="ctrl-label">Fit</span>
+      </button>
+
+      <span class="ctrl-divider" aria-hidden="true"></span>
+
+      <button type="button" class="ctrl-btn" id="btnTheme" title="Switch lily palette (T)" aria-label="Switch lily palette">
+        <span class="theme-swatch" id="themeSwatch" aria-hidden="true"></span>
+        <span class="ctrl-label" id="themeLabel">Stargazer</span>
+      </button>
+
+      <span class="ctrl-divider" aria-hidden="true"></span>
+
+      <button type="button" class="ctrl-btn" id="btnCustomize" title="Personalize this bouquet" aria-label="Personalize dedication and phrase" aria-expanded="false" aria-controls="customizePanel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span class="ctrl-label">Note</span>
+      </button>
+    </nav>
+
+    <!-- Personalize popover -->
+    <aside class="customize-panel" id="customizePanel" role="dialog" aria-labelledby="customizeHeading" hidden>
+      <div class="panel-header">
+        <h2 id="customizeHeading" class="panel-title">Personalize</h2>
+        <button type="button" class="panel-close" id="btnClosePanel" aria-label="Close personalization panel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="customizeForm" class="panel-form" autocomplete="off">
+        <label class="field">
+          <span class="field-label">To</span>
+          <input type="text" id="inputTo" name="to" maxlength="32" placeholder="For You" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Line</span>
+          <input type="text" id="inputTitle" name="title" maxlength="48" placeholder="In every petal, always" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Bouquet text</span>
+          <input type="text" id="inputPhrase" name="phrase" maxlength="20" placeholder="I Love You" />
+        </label>
+
+        <div class="panel-actions">
+          <button type="submit" class="btn-primary" id="btnApply">Bloom again</button>
+          <button type="button" class="btn-secondary" id="btnCopyLink">Copy link</button>
+        </div>
+        <p class="panel-status" id="panelStatus" role="status" aria-live="polite"></p>
+      </form>
+    </aside>
+  </main>
+
+  <script src="js/themes.js" defer></script>
+  <script src="js/geometry.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
